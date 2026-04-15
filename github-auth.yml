@@ -1,0 +1,25 @@
+services:
+    github-auth:
+        build: jitsi-github-auth
+        restart: ${RESTART_POLICY:-unless-stopped}
+        expose:
+            - '9090'
+        environment:
+            - GITHUB_CLIENT_ID
+            - GITHUB_CLIENT_SECRET
+            - GITHUB_ORG
+            - JWT_APP_ID
+            - JWT_APP_SECRET
+            - XMPP_DOMAIN
+            - JITSI_BASE_URL
+        networks:
+            meet.jitsi:
+                aliases:
+                    - github-auth.meet.jitsi
+
+    web:
+        environment:
+            - GITHUB_AUTH_URL_BASE=http://github-auth.meet.jitsi:9090
+            - TOKEN_AUTH_URL=/auth/github?room={room}
+        depends_on:
+            - github-auth
